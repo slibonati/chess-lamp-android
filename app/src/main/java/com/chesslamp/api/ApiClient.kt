@@ -9,7 +9,7 @@ import java.util.concurrent.TimeUnit
 import com.chesslamp.utils.PreferencesManager
 
 object ApiClient {
-    private const val DEFAULT_BASE_URL = "http://192.168.1.55:5000/" // Default Server IP
+    private const val DEFAULT_BASE_URL = "http://192.168.1.38:5000/" // Default Server IP
     
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess Lamp Icon - Simple Preview</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        .icon-container {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .icon-preview {
+            text-align: center;
+        }
+        .icon-preview h2 {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        .icon-square {
+            width: 200px;
+            height: 200px;
+            background: #000000;
+            border-radius: 45px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            margin: 0 auto 15px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .icon-round {
+            width: 200px;
+            height: 200px;
+            background: #000000;
+            border-radius: 50%;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            margin: 0 auto 15px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .light-bulb {
+            position: relative;
+            width: 100px;
+            height: 100px;
+        }
+        .bulb-circle {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .bulb-base {
+            width: 25px;
+            height: 10px;
+            background: white;
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .light-rays {
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-bottom: 15px solid rgba(255,255,255,0.7);
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .description {
+            color: #999;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <h1>💡 Chess Lamp App Icon Preview</h1>
+    <div class="icon-container">
+        <div class="icon-preview">
+            <h2>Square Icon</h2>
+            <div class="icon-square">
+                <div class="light-bulb">
+                    <div class="light-rays"></div>
+                    <div class="bulb-circle"></div>
+                    <div class="bulb-base"></div>
+                </div>
+            </div>
+            <div class="description">Standard Android icon</div>
+        </div>
+        <div class="icon-preview">
+            <h2>Round Icon</h2>
+            <div class="icon-round">
+                <div class="light-bulb">
+                    <div class="light-rays"></div>
+                    <div class="bulb-circle"></div>
+                    <div class="bulb-base"></div>
+                </div>
+            </div>
+            <div class="description">Round adaptive icon</div>
+        </div>
+    </div>
+    <div style="margin-top: 40px; text-align: center; color: #666; font-size: 14px;">
+        <p><strong>Design:</strong> White light bulb on black background</p>
+        <p style="margin-top: 10px;">Simple, clean, and recognizable</p>
+    </div>
+</body>
+</html>

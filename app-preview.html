@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess Lamp App Preview</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #1e1e1e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .phone {
+            width: 375px;
+            height: 812px;
+            background: #000;
+            border-radius: 40px;
+            padding: 8px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        
+        .screen {
+            width: 100%;
+            height: 100%;
+            background: #1e1e1e;
+            border-radius: 32px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .toolbar {
+            background: transparent;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 20px;
+            border-bottom: 1px solid rgba(58, 58, 58, 0.3);
+        }
+        
+        .content {
+            padding: 16px;
+            height: calc(100% - 56px);
+            overflow-y: auto;
+        }
+        
+        .card {
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: none;
+            border: 1px solid #3a3a3a;
+        }
+        
+        .card-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 20px;
+            letter-spacing: 0.02em;
+        }
+        
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .status-label {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .status-label {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .status-label .status-badge {
+            color: #4caf50;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 2px;
+        }
+        
+        .switch {
+            width: 48px;
+            height: 28px;
+            background: #3a3a3a;
+            border-radius: 14px;
+            position: relative;
+        }
+        
+        .switch::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            right: 2px;
+        }
+        
+        .turn-indicators {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            align-items: stretch;
+            margin-bottom: 12px;
+        }
+        
+        .turn-indicator {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px;
+        }
+        
+        .turn-indicator-card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 12px;
+            background: #2a2a2a;
+            border-radius: 12px;
+            border: 1px solid #3a3a3a;
+            margin: 0 3px;
+            box-sizing: border-box;
+            height: 152px;
+        }
+        
+        .chip {
+            display: block;
+            width: 100%;
+            height: 32px;
+            padding: 5px 10px;
+            border-radius: 11px;
+            font-size: 15px;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 16px;
+            white-space: nowrap;
+            text-align: center;
+            box-sizing: border-box;
+            line-height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .chip.your-turn {
+            background: #3a3a3a;
+        }
+        
+        .chip.opponent-turn {
+            background: #3a3a3a;
+        }
+        
+        .color-preview {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            border: 1px solid #4a4a4a;
+            box-sizing: border-box;
+            display: block;
+        }
+        
+        .color-preview.your-turn {
+            background: #00FF00;
+            border: 1px solid #4a4a4a;
+        }
+        
+        .color-preview.opponent-turn {
+            background: #FF0000;
+            border: 1px solid #4a4a4a;
+        }
+        
+        .slider-container {
+            margin-bottom: 24px;
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .slider-label span {
+            color: #ffffff;
+            font-size: 15px;
+        }
+        
+        .slider-label .value {
+            color: #7fa650;
+            font-weight: bold;
+        }
+        
+        .slider {
+            width: 100%;
+            height: 4px;
+            background: #262626;
+            border-radius: 2px;
+            position: relative;
+        }
+        
+        .slider::before {
+            content: '';
+            position: absolute;
+            width: 65%;
+            height: 100%;
+            background: #7fa650;
+            border-radius: 2px;
+        }
+        
+        .slider::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #7fa650;
+            border-radius: 50%;
+            top: -8px;
+            left: calc(65% - 10px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .button {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+        
+        .button.primary {
+            background: #7fa650;
+            color: white;
+        }
+        
+        .button.outlined {
+            background: transparent;
+            color: #7fa650;
+            border: 1px solid #7fa650;
+        }
+        
+        .themes-scroll {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 8px 0;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE/Edge */
+        }
+        
+        .themes-scroll::-webkit-scrollbar {
+            display: none; /* Chrome/Safari */
+        }
+        
+        .theme-card {
+            min-width: 130px;
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 14px;
+            border: 1px solid #3a3a3a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .theme-card.selected {
+            border-color: #7fa650;
+            border-width: 2px;
+        }
+        
+        .theme-name {
+            display: inline-block;
+            text-align: center;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding: 5px 10px;
+            border-radius: 11px;
+            background: #3a3a3a;
+            white-space: nowrap;
+        }
+        
+        .theme-colors {
+            display: flex;
+            gap: 6px;
+            height: 70px;
+            width: 100%;
+        }
+        
+        .theme-color {
+            flex: 1;
+            border-radius: 12px;
+            border: 1px solid #4a4a4a;
+        }
+        
+        .fab {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            background: #7fa650;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            color: white;
+            font-size: 24px;
+        }
+        
+        .game-status {
+            background: #262626;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            color: #b0b0b0;
+            font-size: 12px;
+            margin-top: 8px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone">
+        <div class="screen">
+            <div class="toolbar">Chess Lamp</div>
+            <div class="content">
+                <!-- Status Card -->
+                <div class="card">
+                    <div class="card-title">Status</div>
+                    <div class="status-row">
+                        <span style="color: #eaeaea; font-size: 16px;">Enable</span>
+                        <div class="switch"></div>
+                    </div>
+                    <div class="turn-indicators">
+                        <div class="turn-indicator-card">
+                            <span class="chip your-turn">Your Turn</span>
+                            <div class="color-preview your-turn"></div>
+                        </div>
+                        <div class="turn-indicator-card">
+                            <span class="chip opponent-turn">Opponent Turn</span>
+                            <div class="color-preview opponent-turn"></div>
+                        </div>
+                    </div>
+                    <div class="game-status">No active game</div>
+                </div>
+                
+                <!-- Themes Card -->
+                <div class="card">
+                    <div class="card-title">Themes</div>
+                    <div class="themes-scroll">
+                        <div class="theme-card selected">
+                            <div class="theme-name">Traffic</div>
+                            <div class="theme-colors">
+                                <div class="theme-color" style="background: #00FF00;"></div>
+                                <div class="theme-color" style="background: #FF0000;"></div>
+                            </div>
+                        </div>
+                        <div class="theme-card">
+                            <div class="theme-name">Classic</div>
+                            <div class="theme-colors">
+                                <div class="theme-color" style="background: #FFF8DC;"></div>
+                                <div class="theme-color" style="background: #191970;"></div>
+                            </div>
+                        </div>
+                        <div class="theme-card">
+                            <div class="theme-name">Royal</div>
+                            <div class="theme-colors">
+                                <div class="theme-color" style="background: #FFD700;"></div>
+                                <div class="theme-color" style="background: #4B0082;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Brightness Card -->
+                <div class="card">
+                    <div class="card-title">Brightness</div>
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Your Turn</span>
+                            <span class="value">65%</span>
+                        </div>
+                        <div class="slider"></div>
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Opponent Turn</span>
+                            <span class="value">35%</span>
+                        </div>
+                        <div class="slider" style="--width: 35%;"></div>
+                    </div>
+                </div>
+                
+                <!-- Dimming Card -->
+                <div class="card">
+                    <div class="card-title">Gradual Dimming</div>
+                    <div class="status-row">
+                        <span style="color: #eaeaea; font-size: 15px;">Enable Dimming</span>
+                        <div class="switch"></div>
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Duration</span>
+                            <span class="value">1.5s</span>
+                        </div>
+                        <div class="slider" style="--width: 30%;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="fab">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                    <path d="M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94c0,-0.32 -0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94L14.4,2.81c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41L9.25,5.35C8.66,5.59 8.12,5.92 7.63,6.29L5.24,5.33c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87C2.62,9.08 2.66,9.34 2.86,9.48l2.03,1.58C4.84,11.36 4.8,11.69 4.8,12s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61L19.14,12.94zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6s3.6,1.62 3.6,3.6S13.98,15.6 12,15.6z"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

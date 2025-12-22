@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess Lamp Icon Preview</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px;
+        }
+        h1 { color: white; margin-bottom: 40px; text-align: center; font-size: 32px; }
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            max-width: 1200px;
+            width: 100%;
+        }
+        .preview-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        .preview-card h2 { color: #333; margin-bottom: 20px; font-size: 18px; }
+        .icon-square {
+            width: 120px;
+            height: 120px;
+            background: #000000;
+            border-radius: 26px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .icon-round {
+            width: 120px;
+            height: 120px;
+            background: #000000;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .icon-content {
+            width: 80%;
+            height: 80%;
+            position: relative;
+        }
+        /* Pawn + Light Bulb */
+        .pawn-base {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 12px;
+            background: white;
+            border-radius: 2px;
+        }
+        .pawn-body {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 20px;
+            background: white;
+        }
+        .pawn-head {
+            position: absolute;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+        }
+        .light-bulb {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+        }
+        .description { color: #666; font-size: 14px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>🎨 Chess Lamp Icon Preview</h1>
+    <div class="preview-grid">
+        <div class="preview-card">
+            <h2>Square Icon</h2>
+            <div class="icon-square">
+                <div class="icon-content">
+                    <div class="pawn-base"></div>
+                    <div class="pawn-body"></div>
+                    <div class="pawn-head"></div>
+                    <div class="light-bulb"></div>
+                </div>
+            </div>
+            <div class="description">Standard Android icon</div>
+        </div>
+        <div class="preview-card">
+            <h2>Round Icon</h2>
+            <div class="icon-round">
+                <div class="icon-content">
+                    <div class="pawn-base"></div>
+                    <div class="pawn-body"></div>
+                    <div class="pawn-head"></div>
+                    <div class="light-bulb"></div>
+                </div>
+            </div>
+            <div class="description">Round adaptive icon</div>
+        </div>
+        <div class="preview-card">
+            <h2>On Light Background</h2>
+            <div class="icon-square" style="background: #f0f0f0;">
+                <div class="icon-content">
+                    <div class="pawn-base" style="background: #000;"></div>
+                    <div class="pawn-body" style="background: #000;"></div>
+                    <div class="pawn-head" style="background: #000;"></div>
+                    <div class="light-bulb" style="background: #000;"></div>
+                </div>
+            </div>
+            <div class="description">Light theme preview</div>
+        </div>
+        <div class="preview-card">
+            <h2>On Dark Background</h2>
+            <div class="icon-square" style="background: #1a1a1a;">
+                <div class="icon-content">
+                    <div class="pawn-base"></div>
+                    <div class="pawn-body"></div>
+                    <div class="pawn-head"></div>
+                    <div class="light-bulb"></div>
+                </div>
+            </div>
+            <div class="description">Dark theme preview</div>
+        </div>
+    </div>
+    <div style="margin-top: 40px; text-align: center; color: white; font-size: 14px;">
+        <p><strong>Icon Design:</strong> White Pawn (Chess Piece) + Light Bulb on Black Background</p>
+        <p style="margin-top: 10px; opacity: 0.9;">Simple, clean design that represents both chess and lighting</p>
+    </div>
+</body>
+</html>

@@ -26,6 +26,14 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         
+        // Setup toolbar (with null check)
+        try {
+            setSupportActionBar(binding.toolbar)
+            // Title will come from app name in manifest (no duplicate)
+        } catch (e: Exception) {
+            // Toolbar might not be available, continue without it
+        }
+        
         viewModel = ViewModelProvider(this, AndroidViewModelFactory.getInstance(application))[ChessLampViewModel::class.java]
         
         setupRecyclerView()
@@ -42,7 +50,12 @@ class MainActivity : AppCompatActivity() {
             viewModel.setTheme(theme.id)
         }
         binding.themesRecyclerView.apply {
-            layoutManager = GridLayoutManager(this@MainActivity, 2)
+            // Use horizontal scrollable layout for cleaner theme display
+            layoutManager = androidx.recyclerview.widget.LinearLayoutManager(
+                this@MainActivity,
+                androidx.recyclerview.widget.LinearLayoutManager.HORIZONTAL,
+                false
+            )
             adapter = themeAdapter
         }
     }
@@ -51,6 +64,8 @@ class MainActivity : AppCompatActivity() {
         viewModel.status.observe(this) { status ->
             status?.let {
                 updateUI(it)
+                // Update selected theme when status changes
+                themeAdapter.setSelectedThemeId(it.theme)
             }
         }
         
@@ -72,48 +87,63 @@ class MainActivity : AppCompatActivity() {
     }
     
     private fun setupClickListeners() {
-        binding.applyButton.setOnClickListener {
-            val myBrightness = binding.myTurnBrightnessSeekBar.progress
-            val opponentBrightness = binding.opponentTurnBrightnessSeekBar.progress
-            viewModel.setBrightness(myBrightness, opponentBrightness)
-        }
-        
-        binding.dimmingSwitch.setOnCheckedChangeListener { _, isChecked ->
-            viewModel.setDimmingEnabled(isChecked)
-        }
-        
-        binding.dimmingDurationSeekBar.setOnSeekBarChangeListener(
-            object : android.widget.SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(seekBar: android.widget.SeekBar?, progress: Int, fromUser: Boolean) {
-                    if (fromUser) {
-                        val duration = (progress + 5) / 10.0 // 0.5 to 5.0 seconds
-                        binding.dimmingDurationValue.text = "${duration}s"
-                        viewModel.setDimmingDuration(duration)
-                    }
-                }
-                override fun onStartTrackingTouch(seekBar: android.widget.SeekBar?) {}
-                override fun onStopTrackingTouch(seekBar: android.widget.SeekBar?) {}
+        try {
+            binding.dimmingSwitch.setOnCheckedChangeListener { _, isChecked ->
+                viewModel.setDimmingEnabled(isChecked)
             }
-        )
-        
-        binding.refreshButton.setOnClickListener {
-            viewModel.loadStatus()
-            viewModel.loadThemes()
-        }
-        
-        binding.enableSwitch.setOnCheckedChangeListener { _, isChecked ->
-            viewModel.setEnabled(isChecked)
-        }
-        
-        binding.settingsButton.setOnClickListener {
-            showSettingsDialog()
+            
+            // Material Slider listeners - apply immediately on change
+            binding.myTurnBrightnessSeekBar.addOnChangeListener { _, value, fromUser ->
+                if (fromUser) {
+                    val brightness = value.toInt()
+                    binding.myTurnBrightnessValue.text = "$brightness%"
+                    // Apply immediately - get current opponent brightness
+                    val opponentBrightness = binding.opponentTurnBrightnessSeekBar.value.toInt()
+                    viewModel.setBrightness(brightness, opponentBrightness)
+                }
+            }
+            
+            binding.opponentTurnBrightnessSeekBar.addOnChangeListener { _, value, fromUser ->
+                if (fromUser) {
+                    val brightness = value.toInt()
+                    binding.opponentTurnBrightnessValue.text = "$brightness%"
+                    // Apply immediately - get current my turn brightness
+                    val myBrightness = binding.myTurnBrightnessSeekBar.value.toInt()
+                    viewModel.setBrightness(myBrightness, brightness)
+                }
+            }
+            
+            // Set step size for dimming slider
+            try {
+                binding.dimmingDurationSeekBar.stepSize = 0.1f
+            } catch (e: Exception) {
+                // Slider might not support stepSize, continue without it
+            }
+            
+            binding.dimmingDurationSeekBar.addOnChangeListener { _, value, fromUser ->
+                if (fromUser) {
+                    val duration = value.toDouble()
+                    binding.dimmingDurationValue.text = "${String.format("%.1f", duration)}s"
+                    viewModel.setDimmingDuration(duration)
+                }
+            }
+            
+            binding.enableSwitch.setOnCheckedChangeListener { _, isChecked ->
+                viewModel.setEnabled(isChecked)
+            }
+            
+            binding.settingsButton.setOnClickListener {
+                showSettingsDialog()
+            }
+        } catch (e: Exception) {
+            Toast.makeText(this, "Error setting up UI: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
     
     private fun showSettingsDialog() {
         val currentUrl = PreferencesManager.getServerUrl(this)
         val input = android.widget.EditText(this)
-        input.hint = "http://192.168.1.55:5000"
+        input.hint = "http://192.168.1.38:5000"
         input.setText(currentUrl)
         input.inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
         input.setPadding(50, 20, 50, 20)
@@ -161,28 +191,53 @@ class MainActivity : AppCompatActivity() {
             // Update enable/disable toggle (temporarily remove listener to avoid loop)
             enableSwitch.setOnCheckedChangeListener(null)
             enableSwitch.isChecked = status.enabled
-            enabledStatusText.text = if (status.enabled) "ON" else "OFF"
             enableSwitch.setOnCheckedChangeListener { _, isChecked ->
                 viewModel.setEnabled(isChecked)
             }
             
-            myTurnBrightnessSeekBar.progress = status.myTurnBrightness
-            opponentTurnBrightnessSeekBar.progress = status.opponentTurnBrightness
+            myTurnBrightnessSeekBar.value = status.myTurnBrightness.toFloat()
+            opponentTurnBrightnessSeekBar.value = status.opponentTurnBrightness.toFloat()
             myTurnBrightnessValue.text = "${status.myTurnBrightness}%"
             opponentTurnBrightnessValue.text = "${status.opponentTurnBrightness}%"
             
             dimmingSwitch.isChecked = status.gradualDimEnabled
-            val durationProgress = (status.gradualDimDuration * 10).toInt() - 5
-            dimmingDurationSeekBar.progress = durationProgress.coerceIn(0, 45)
-            dimmingDurationValue.text = "${status.gradualDimDuration}s"
+            dimmingDurationSeekBar.value = status.gradualDimDuration.toFloat().coerceIn(0.5f, 5.0f)
+            dimmingDurationValue.text = "${String.format("%.1f", status.gradualDimDuration)}s"
             
             // Update color previews
-            myTurnColorPreview.setBackgroundColor(
-                android.graphics.Color.parseColor(status.myTurnColor)
-            )
-            opponentTurnColorPreview.setBackgroundColor(
-                android.graphics.Color.parseColor(status.opponentTurnColor)
-            )
+            // Update color previews - make them circular with border
+            val myColor = android.graphics.Color.parseColor(status.myTurnColor)
+            val opponentColor = android.graphics.Color.parseColor(status.opponentTurnColor)
+            
+            // Create circular drawable with border for "Your Turn" (matching theme card border: 2dp)
+            val myTurnDrawable = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(myColor)
+                setStroke(
+                    (2 * resources.displayMetrics.density).toInt(),
+                    resources.getColor(R.color.shape_border, null)
+                )
+            }
+            myTurnColorPreview.background = myTurnDrawable
+            
+            // Create circular drawable with border for "Opponent Turn" (matching theme card border: 2dp)
+            val opponentTurnDrawable = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(opponentColor)
+                setStroke(
+                    (2 * resources.displayMetrics.density).toInt(),
+                    resources.getColor(R.color.shape_border, null)
+                )
+            }
+            opponentTurnColorPreview.background = opponentTurnDrawable
+            
+            // Set consistent chip colors (same color for all chips)
+            try {
+                myTurnChip.setChipBackgroundColorResource(R.color.chip_background)
+                opponentTurnChip.setChipBackgroundColorResource(R.color.chip_background)
+            } catch (e: Exception) {
+                // Chips might not be available, ignore
+            }
             
             // Game status
             if (status.currentGameId != null) {
